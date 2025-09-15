@@ -1,0 +1,471 @@
+:root {
+  --background-color: #f0f2f5;
+  --card-background: #ffffff;
+  --primary-color: #007bff;
+  --primary-hover-color: #0056b3;
+  --text-color: #333;
+  --subtle-text-color: #666;
+  --border-color: #ddd;
+  --error-color: #d93025;
+  --success-color: #28a745;
+  --selected-color: #e8f0fe;
+  --selected-border-color: #1a73e8;
+  --progress-bar-bg: #e9ecef;
+  --recaptcha-bg: #f9f9f9;
+  --recaptcha-border: #d3d3d3;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background-color: var(--background-color);
+  color: var(--text-color);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+main {
+  text-align: center;
+  padding: 20px;
+}
+
+.card {
+  background-color: var(--card-background);
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  width: 90vw;
+  max-width: 420px;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+h1 {
+  font-size: 24px;
+  margin-top: 0;
+  margin-bottom: 8px;
+}
+
+p {
+  color: var(--subtle-text-color);
+  margin-top: 0;
+  margin-bottom: 24px;
+}
+
+#successMessage {
+    color: var(--success-color);
+    font-weight: 500;
+}
+
+#downloadBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 24px;
+  font-size: 16px;
+  font-weight: 500;
+  color: white;
+  background-color: var(--primary-color);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+#downloadBtn:hover {
+  background-color: var(--primary-hover-color);
+}
+
+#downloadBtn:active {
+  transform: scale(0.98);
+}
+
+.hidden {
+  display: none !important;
+}
+
+
+/* Loading Screen & Progress Bar */
+#loadingScreen {
+    padding: 20px 40px;
+}
+.progress-container {
+    width: 100%;
+    background-color: var(--progress-bar-bg);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    height: 8px;
+}
+#progressBar {
+    height: 100%;
+    width: 0%;
+    background-color: var(--primary-color);
+    transition: width 0.5s ease-out;
+}
+
+/* Fake reCAPTCHA Box */
+.recaptcha-box {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    background-color: var(--recaptcha-bg);
+    border: 1px solid var(--recaptcha-border);
+    border-radius: 4px;
+    font-family: 'Roboto', sans-serif;
+    color: #000;
+}
+.checkbox {
+    width: 28px;
+    height: 28px;
+    border: 2px solid #c1c1c1;
+    border-radius: 2px;
+    margin-right: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.2s;
+}
+.checkbox:focus {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+.recaptcha-label {
+    font-size: 14px;
+    margin-right: auto;
+}
+.recaptcha-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+.recaptcha-logo img {
+    width: 32px;
+    height: 32px;
+}
+.recaptcha-text {
+    font-size: 10px;
+    color: var(--subtle-text-color);
+}
+.recaptcha-text small {
+    font-size: 8px;
+}
+
+
+/* CAPTCHA Modal */
+#captchaOverlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: fadeIn 0.3s ease;
+}
+
+#captchaModal {
+  background-color: var(--card-background);
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  width: 90%;
+  max-width: 380px;
+  text-align: center;
+  animation: slideIn 0.3s ease;
+}
+
+#captchaModal h2 {
+  font-size: 20px;
+  margin-top: 0;
+  margin-bottom: 8px;
+}
+
+#captchaModal p {
+  margin-bottom: 8px;
+}
+
+#timer {
+    font-weight: 500;
+    color: var(--primary-color);
+    margin-bottom: 12px;
+}
+
+#captchaGrid {
+  display: none; /* Hidden by default */
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+#captchaModal.type-grid #captchaGrid {
+    display: grid;
+}
+
+.grid-item {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 2px solid var(--border-color);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.grid-item.circle {
+    border-radius: 50%;
+}
+
+.grid-item.selected {
+  background-color: var(--selected-color);
+  border-color: var(--selected-border-color);
+  transform: scale(0.95);
+}
+
+/* Slider Captcha */
+#sliderCaptchaContainer {
+    display: none; /* Hidden by default */
+    padding: 30px 10px;
+    margin-bottom: 16px;
+}
+
+#captchaModal.type-slider #sliderCaptchaContainer {
+    display: block;
+}
+
+.slider-track {
+    position: relative;
+    width: 100%;
+    height: 10px;
+    background-color: var(--progress-bar-bg);
+    border-radius: 5px;
+}
+
+.slider-target {
+    position: absolute;
+    top: -5px;
+    width: 1px; /* The impossible target */
+    height: 20px;
+    background-color: var(--primary-color);
+    opacity: 0.7;
+}
+
+.slider-knob {
+    position: absolute;
+    top: -7px;
+    left: 0;
+    width: 24px;
+    height: 24px;
+    background-color: var(--primary-color);
+    border-radius: 50%;
+    cursor: grab;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+.slider-knob:active {
+    cursor: grabbing;
+    transform: scale(1.1);
+}
+
+#errorMessage {
+  color: var(--error-color);
+  font-weight: 500;
+  min-height: 20px;
+  margin-bottom: 16px;
+}
+
+#verifyBtn {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: 500;
+  color: white;
+  background-color: var(--primary-color);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+#verifyBtn:hover {
+  background-color: var(--primary-hover-color);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideIn {
+  from { transform: translateY(-30px) scale(0.95); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.shake {
+  animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@keyframes shake {
+  10%, 90% { transform: translate3d(-1px, 0, 0); }
+  20%, 80% { transform: translate3d(2px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+  40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+
+/* Spinner Animation */
+.spinner {
+  border: 4px solid rgba(0,0,0,0.1);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border-left-color: var(--primary-color);
+  animation: spin 1s ease infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Checkmark Animation */
+.checkmark {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: block;
+  stroke-width: 3;
+  stroke: var(--success-color);
+  stroke-miterlimit: 10;
+  box-shadow: inset 0px 0px 0px white;
+  animation: fill .4s ease-in-out .4s forwards, scale .3s ease-in-out .9s both;
+}
+
+.checkmark__circle {
+  stroke-dasharray: 166;
+  stroke-dashoffset: 166;
+  stroke-width: 3;
+  stroke-miterlimit: 10;
+  stroke: var(--success-color);
+  fill: none;
+  animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+}
+
+.checkmark__check {
+  transform-origin: 50% 50%;
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
+}
+
+@keyframes stroke {
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes scale {
+  0%, 100% {
+    transform: none;
+  }
+  50% {
+    transform: scale3d(1.1, 1.1, 1);
+  }
+}
+
+@keyframes fill {
+  100% {
+    box-shadow: inset 0px 0px 0px 30px white;
+  }
+}
+
+/* New Challenge Styles */
+.dot {
+    width: 12px;
+    height: 12px;
+    background-color: #333;
+    border-radius: 50%;
+}
+
+.grid-item.bobbing {
+    animation-name: bob;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+}
+
+.dot-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    justify-content: center;
+    align-items: center;
+    padding: 5px;
+}
+
+.small-dot {
+    width: 10px;
+    height: 10px;
+    background-color: #555;
+    border-radius: 50%;
+}
+
+.grid-item.char-item, .grid-item.emoji-item {
+    font-size: 48px;
+    font-weight: bold;
+    color: #333;
+    font-family: 'Inter', 'Noto Color Emoji', sans-serif;
+}
+
+.grid-item.dashed-border {
+    border-style: dashed;
+    border-width: 3px;
+}
+
+.line-pattern {
+    width: 4px;
+    height: 110%; /* Make it slightly taller to hide ends when rotated */
+    background-color: rgba(0, 0, 0, 0.4);
+    border-radius: 2px;
+}
+
+/* For morseCodeBlinkChallenge */
+.grid-item.blinking-item {
+    background-color: #333;
+    animation-name: blink;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+@keyframes blink {
+    0%, 100% { background-color: #333; }
+    50% { background-color: #eee; }
+}
+
+/* For vibratingSquareChallenge */
+.grid-item.vibrating {
+    animation: vibrate 0.1s linear infinite;
+}
+
+@keyframes vibrate {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(1px, 0); }
+    50% { transform: translate(0, 0); }
+    75% { transform: translate(-1px, 0); }
+    100% { transform: translate(0, 0); }
+}
+
+
+@keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+}

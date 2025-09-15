@@ -1,0 +1,5 @@
+{
+  "name": "Impossible CAPTCHA Prank",
+  "description": "A prank app that presents users with an impossible CAPTCHA when they try to download a file.",
+  "requestFramePermissions": []
+}
