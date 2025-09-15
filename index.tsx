@@ -12,8 +12,7 @@ const downloadBtn = document.getElementById('downloadBtn') as HTMLButtonElement;
 const initialCard = document.getElementById('initialCard') as HTMLDivElement;
 const loadingScreen = document.getElementById('loadingScreen') as HTMLDivElement;
 const progressBar = document.getElementById('progressBar') as HTMLDivElement;
-const successMessage = document.getElementById('successMessage') as HTMLParagraphElement;
-const mainSubtitle = document.getElementById('main-subtitle') as HTMLParagraphElement;
+const successMessageContainer = document.getElementById('successMessageContainer') as HTMLDivElement;
 
 const recaptchaCheckbox = document.getElementById('recaptcha-checkbox') as HTMLDivElement;
 const spinner = recaptchaCheckbox.querySelector('.spinner') as HTMLDivElement;
@@ -30,6 +29,34 @@ const timeLeftEl = document.getElementById('timeLeft') as HTMLSpanElement;
 const captchaGrid = document.getElementById('captchaGrid') as HTMLDivElement;
 const sliderCaptchaContainer = document.getElementById('sliderCaptchaContainer') as HTMLDivElement;
 const sliderKnob = document.getElementById('sliderKnob') as HTMLDivElement;
+
+// Share Elements
+const copyLinkBtn = document.getElementById('copyLinkBtn') as HTMLButtonElement;
+const shareLinkInput = document.getElementById('shareLink') as HTMLInputElement;
+
+// --- Settings Modal Elements ---
+const settingsTrigger = document.getElementById('settingsTrigger') as HTMLAnchorElement;
+const settingsOverlay = document.getElementById('settingsOverlay') as HTMLDivElement;
+const settingsForm = document.getElementById('settingsForm') as HTMLFormElement;
+const closeSettingsBtn = document.getElementById('closeSettingsBtn') as HTMLButtonElement;
+const logoTextInput = document.getElementById('logoTextInput') as HTMLInputElement;
+const fileNameInput = document.getElementById('fileNameInput') as HTMLInputElement;
+const fileDescriptionInput = document.getElementById('fileDescriptionInput') as HTMLInputElement;
+const uploaderNameInput = document.getElementById('uploaderNameInput') as HTMLInputElement;
+const fileSizeInput = document.getElementById('fileSizeInput') as HTMLInputElement;
+
+// --- Page Content Elements to Customize ---
+const logoTextEl = document.getElementById('logoText') as HTMLAnchorElement;
+const fileNameEl = document.getElementById('fileName') as HTMLHeadingElement;
+const fileDescriptionEl = document.getElementById('fileDescription') as HTMLParagraphElement;
+const uploaderNameEl = document.getElementById('uploaderName') as HTMLSpanElement;
+const fileSizeEl = document.getElementById('fileSize') as HTMLSpanElement;
+
+
+// Populate the share link input with the current page's URL
+if (shareLinkInput) {
+    shareLinkInput.value = window.location.href;
+}
 
 // --- State ---
 let progress = 0;
@@ -181,10 +208,7 @@ function handleCaptchaSuccess(): void {
     if (progress >= 100) {
         setTimeout(() => {
             loadingScreen.classList.add('hidden');
-            initialCard.classList.remove('hidden');
-            downloadBtn.classList.add('hidden');
-            mainSubtitle.classList.add('hidden');
-            successMessage.classList.remove('hidden');
+            successMessageContainer.classList.remove('hidden');
         }, 1000);
     } else {
         setTimeout(() => {
@@ -260,6 +284,67 @@ function endDrag() {
     document.removeEventListener('mouseup', endDrag);
 }
 
+// --- Settings Modal Logic ---
+const SETTINGS_KEY = 'prankAppSettings';
+
+interface Settings {
+    logoText: string;
+    fileName: string;
+    fileDescription: string;
+    uploaderName: string;
+    fileSize: string;
+}
+
+function applySettings(settings: Settings) {
+    logoTextEl.textContent = settings.logoText;
+    fileNameEl.textContent = settings.fileName;
+    fileDescriptionEl.textContent = settings.fileDescription;
+    uploaderNameEl.textContent = `Uploaded by: ${settings.uploaderName}`;
+    fileSizeEl.textContent = `Size: ${settings.fileSize}`;
+}
+
+function populateForm(settings: Settings) {
+    logoTextInput.value = settings.logoText;
+    fileNameInput.value = settings.fileName;
+    fileDescriptionInput.value = settings.fileDescription;
+    uploaderNameInput.value = settings.uploaderName;
+    fileSizeInput.value = settings.fileSize;
+}
+
+function saveSettings() {
+    const settings: Settings = {
+        logoText: logoTextInput.value,
+        fileName: fileNameInput.value,
+        fileDescription: fileDescriptionInput.value,
+        uploaderName: uploaderNameInput.value,
+        fileSize: fileSizeInput.value
+    };
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    applySettings(settings);
+}
+
+function loadSettings() {
+    const savedSettings = localStorage.getItem(SETTINGS_KEY);
+    if (savedSettings) {
+        try {
+            const settings = JSON.parse(savedSettings);
+            applySettings(settings);
+            populateForm(settings);
+        } catch (error) {
+            console.error("Failed to parse settings from localStorage", error);
+        }
+    } else {
+        // If no settings saved, populate form with default values from the page
+        populateForm({
+            logoText: logoTextEl.textContent || '',
+            fileName: fileNameEl.textContent || '',
+            fileDescription: fileDescriptionEl.textContent || '',
+            uploaderName: uploaderNameEl.textContent?.replace('Uploaded by: ', '') || '',
+            fileSize: fileSizeEl.textContent?.replace('Size: ', '') || ''
+        });
+    }
+}
+
 
 // --- Event Listeners ---
 downloadBtn.addEventListener('click', () => {
@@ -311,3 +396,45 @@ verifyBtn.addEventListener('click', () => {
         handleCaptchaFailure();
     }
 });
+
+copyLinkBtn.addEventListener('click', () => {
+  if (!shareLinkInput || copyLinkBtn.classList.contains('copied')) return;
+
+  navigator.clipboard.writeText(shareLinkInput.value).then(() => {
+    const originalText = copyLinkBtn.textContent;
+    copyLinkBtn.textContent = 'Copied!';
+    copyLinkBtn.classList.add('copied');
+    
+    setTimeout(() => {
+      copyLinkBtn.textContent = originalText;
+      copyLinkBtn.classList.remove('copied');
+    }, 2000);
+  }).catch(err => {
+    console.error('Failed to copy text: ', err);
+  });
+});
+
+// Settings Modal Event Listeners
+settingsTrigger.addEventListener('click', (e) => {
+    e.preventDefault();
+    settingsOverlay.classList.remove('hidden');
+});
+
+closeSettingsBtn.addEventListener('click', () => {
+    settingsOverlay.classList.add('hidden');
+});
+
+settingsOverlay.addEventListener('click', (e) => {
+    if (e.target === settingsOverlay) {
+        settingsOverlay.classList.add('hidden');
+    }
+});
+
+settingsForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    saveSettings();
+    settingsOverlay.classList.add('hidden');
+});
+
+// --- Initial Load ---
+document.addEventListener('DOMContentLoaded', loadSettings);

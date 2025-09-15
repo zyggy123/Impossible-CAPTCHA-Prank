@@ -34,6 +34,8 @@ import { wrongEasingFunctionChallenge } from './wrongEasingFunction';
 import { quantumStateChallenge } from './quantumState';
 import { sliderChallenge } from './sliderChallenge';
 import { numberComparisonChallenge } from './numberComparison';
+import { perfectSkyChallenge } from './perfectSky';
+import { memoryTestChallenge } from './memoryTest';
 
 export const ALL_CHALLENGES = [
   darkestSquareChallenge,
@@ -62,6 +64,8 @@ export const ALL_CHALLENGES = [
   wrongEasingFunctionChallenge,
   sliderChallenge,
   numberComparisonChallenge,
+  perfectSkyChallenge,
+  memoryTestChallenge,
   // Unsolvable challenges
   perfectSymmetryChallenge,
   colorSoundChallenge,
