@@ -583,6 +583,124 @@ p {
   background-color: var(--primary-hover-color);
 }
 
+/* Prank Modal */
+#prankOverlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: fadeIn 0.3s ease;
+  z-index: 200; /* Same as settings */
+}
+
+#prankModal {
+  background-color: var(--card-background);
+  padding: 0; /* Header will have padding */
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+  width: 90%;
+  max-width: 520px;
+  animation: slideIn 0.3s ease;
+  text-align: center;
+  overflow: hidden; /* For border radius on header */
+}
+
+.prank-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background-color: var(--background-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.prank-header h2 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--subtle-text-color);
+}
+
+#closePrankBtn {
+  background: none;
+  border: none;
+  font-size: 28px;
+  font-weight: 300;
+  color: var(--subtle-text-color);
+  cursor: pointer;
+  line-height: 1;
+}
+
+.prank-content {
+    padding: 32px 24px;
+}
+
+.prank-emoji {
+    font-size: 72px;
+    margin-bottom: 16px;
+    animation: bob 2s ease-in-out infinite;
+}
+
+#prankModal .prank-content h1 {
+    font-size: 28px;
+    margin-bottom: 12px;
+    color: var(--primary-color);
+}
+
+#prankModal .prank-content p {
+    max-width: 450px;
+    margin-left: auto;
+    margin-right: auto;
+    font-size: 16px;
+    margin-bottom: 24px;
+}
+
+#prankModal .dev-link-container {
+    border: 2px dashed var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    margin: 32px auto 0;
+    max-width: 400px;
+    background-color: var(--background-color);
+    position: relative;
+}
+
+#prankModal .dev-link-text {
+    font-size: 14px;
+    color: var(--subtle-text-color);
+    margin-bottom: 12px !important; /* override p styles */
+    font-weight: 500;
+}
+
+#prankModal .dev-link {
+    font-weight: 500;
+    color: var(--primary-color);
+    text-decoration: none;
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: background-color 0.2s, text-decoration 0.2s;
+}
+
+#prankModal .dev-link:hover {
+    background-color: var(--selected-color);
+    text-decoration: underline;
+}
+
+#prankModal .dev-link-container::before {
+    content: 'The dev behind the prank ->';
+    position: absolute;
+    top: -25px;
+    right: -10px;
+    transform: rotate(8deg);
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    color: var(--error-color);
+    font-size: 12px;
+    font-weight: bold;
+    display: none;
+}
+
 
 /* Animations */
 @keyframes fadeIn {
@@ -750,7 +868,7 @@ p {
 
 @keyframes bob {
     0%, 100% { transform: translateY(0); }
-    50% { translateY(-4px); }
+    50% { transform: translateY(-4px); }
 }
 
 /* --- Media Queries for Responsiveness --- */
@@ -840,6 +958,12 @@ p {
     #settingsModal {
         padding: 24px;
     }
+}
+
+@media (min-width: 550px) {
+  #prankModal .dev-link-container::before {
+    display: block;
+  }
 }
 
 @media (max-width: 480px) {

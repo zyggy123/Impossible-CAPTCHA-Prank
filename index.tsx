@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { ALL_CHALLENGES } from './src/challenges';
+import { SOLVABLE_CHALLENGES, IMPOSSIBLE_CHALLENGES } from './src/challenges';
 import type { Challenge } from './src/challenges/challenge.types';
 import { initAudio, playClickSound, playFailureSound, playSliderGrabSound, playSliderReleaseSound, playSuccessSound } from './src/sounds';
 
@@ -45,6 +45,11 @@ const fileDescriptionInput = document.getElementById('fileDescriptionInput') as 
 const uploaderNameInput = document.getElementById('uploaderNameInput') as HTMLInputElement;
 const fileSizeInput = document.getElementById('fileSizeInput') as HTMLInputElement;
 
+// --- Prank Modal Elements ---
+const helpLink = document.getElementById('helpLink') as HTMLAnchorElement;
+const prankOverlay = document.getElementById('prankOverlay') as HTMLDivElement;
+const closePrankBtn = document.getElementById('closePrankBtn') as HTMLButtonElement;
+
 // --- Page Content Elements to Customize ---
 const logoTextEl = document.getElementById('logoText') as HTMLAnchorElement;
 const fileNameEl = document.getElementById('fileName') as HTMLHeadingElement;
@@ -66,6 +71,8 @@ let isCaptchaOpen = false;
 let currentChallenge: Challenge | null = null;
 let isDragging = false;
 let audioInitialized = false;
+let solvableSuccessCount = 0;
+let impossibleChallengeThreshold = 4 + Math.floor(Math.random() * 3); // 4, 5, or 6
 
 const failureMessages = [
     "Not quite. The AI overlords are disappointed.",
@@ -121,8 +128,14 @@ function setupCaptcha(): void {
   captchaGrid.style.display = 'none';
   sliderCaptchaContainer.style.display = 'none';
 
-  // Select a random challenge
-  currentChallenge = ALL_CHALLENGES[Math.floor(Math.random() * ALL_CHALLENGES.length)];
+  // Select a challenge from the appropriate pool
+  let challengePool: Challenge[];
+  if (solvableSuccessCount >= impossibleChallengeThreshold) {
+    challengePool = IMPOSSIBLE_CHALLENGES;
+  } else {
+    challengePool = SOLVABLE_CHALLENGES;
+  }
+  currentChallenge = challengePool[Math.floor(Math.random() * challengePool.length)];
   
   // Setup based on challenge type
   if (currentChallenge.type === 'grid') {
@@ -182,6 +195,8 @@ function handleCaptchaFailure(prefix: string = ''): void {
         captchaModal.classList.remove('shake');
         captchaOverlay.classList.add('hidden');
         progress = 0;
+        solvableSuccessCount = 0; // Reset counter
+        impossibleChallengeThreshold = 4 + Math.floor(Math.random() * 3); // Get a new threshold
         updateProgressBar();
         resetCheckbox();
     }, 1500);
@@ -199,6 +214,7 @@ function handleCaptchaSuccess(): void {
     }
     
     progress += 10; // Slower progress
+    solvableSuccessCount++;
     updateProgressBar();
     
     spinner.classList.add('hidden');
@@ -434,6 +450,22 @@ settingsForm.addEventListener('submit', (e) => {
     e.preventDefault();
     saveSettings();
     settingsOverlay.classList.add('hidden');
+});
+
+// Prank Modal Event Listeners
+helpLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    prankOverlay.classList.remove('hidden');
+});
+
+closePrankBtn.addEventListener('click', () => {
+    prankOverlay.classList.add('hidden');
+});
+
+prankOverlay.addEventListener('click', (e) => {
+    if (e.target === prankOverlay) {
+        prankOverlay.classList.add('hidden');
+    }
 });
 
 // --- Initial Load ---

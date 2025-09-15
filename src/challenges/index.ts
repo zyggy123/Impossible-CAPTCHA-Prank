@@ -37,7 +37,7 @@ import { numberComparisonChallenge } from './numberComparison';
 import { perfectSkyChallenge } from './perfectSky';
 import { memoryTestChallenge } from './memoryTest';
 
-export const ALL_CHALLENGES = [
+export const SOLVABLE_CHALLENGES = [
   darkestSquareChallenge,
   findTheCircleChallenge,
   uniqueColorChallenge,
@@ -66,7 +66,9 @@ export const ALL_CHALLENGES = [
   numberComparisonChallenge,
   perfectSkyChallenge,
   memoryTestChallenge,
-  // Unsolvable challenges
+];
+
+export const IMPOSSIBLE_CHALLENGES = [
   perfectSymmetryChallenge,
   colorSoundChallenge,
   invisibleSquareChallenge,

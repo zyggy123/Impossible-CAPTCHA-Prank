@@ -106,7 +106,7 @@
           <a href="#">Terms of Service</a>
           <a href="#">Privacy Policy</a>
           <a href="#">Report</a>
-          <a href="#">Help</a>
+          <a href="#" id="helpLink">Help</a>
         </nav>
       </div>
     </footer>
@@ -127,6 +127,27 @@
         </div>
         <p id="errorMessage" class="hidden" role="alert"></p>
         <button id="verifyBtn">Verify</button>
+      </div>
+    </div>
+
+    <!-- Prank Modal -->
+    <div id="prankOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="prankTitle">
+      <div id="prankModal">
+        <div class="prank-header">
+            <h2 id="prankTitle">A little secret...</h2>
+            <button id="closePrankBtn" aria-label="Close">&times;</button>
+        </div>
+        <div class="prank-content">
+            <div class="prank-emoji">짓</div>
+            <h1>You've been pranked!</h1>
+            <p>Were you looking for help? Sorry, the only help you'll find here is a lesson in not trusting suspicious download buttons.</p>
+            <div class="dev-link-container">
+                <p class="dev-link-text">This is the developer behind the madness:</p>
+                <a href="https://github.com/zyggy123/Impossible-CAPTCHA-Prank" class="dev-link" target="_blank" rel="noopener noreferrer">
+                    <span>@zyggy123 on GitHub</span>
+                </a>
+            </div>
+        </div>
       </div>
     </div>
 
